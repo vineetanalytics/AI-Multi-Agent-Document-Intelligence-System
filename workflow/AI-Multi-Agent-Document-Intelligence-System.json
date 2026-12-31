@@ -1,0 +1,949 @@
+{
+  "name": "Multi-Agent Document Intelligence System",
+  "nodes": [
+    {
+      "parameters": {
+        "formTitle": "Document Intelligence System",
+        "formDescription": "Upload a PDF to analyse",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "Document",
+              "fieldType": "file",
+              "multipleFiles": false,
+              "acceptFileTypes": ".pdf",
+              "requiredField": true
+            }
+          ]
+        },
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "type": "n8n-nodes-base.formTrigger",
+      "typeVersion": 2.8,
+      "position": [
+        -960,
+        -96
+      ],
+      "id": "65799f26-d12a-490e-80a1-81ea8b936477",
+      "name": "On form submission",
+      "webhookId": "eb77b2cd-4f09-4e61-9c79-e256df294daf"
+    },
+    {
+      "parameters": {
+        "operation": "pdf",
+        "binaryPropertyName": "Document",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.extractFromFile",
+      "typeVersion": 1.2,
+      "position": [
+        -736,
+        -96
+      ],
+      "id": "d89c3259-b427-4d95-bc49-de9a96f4cacb",
+      "name": "Extract from File"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Analyze the uploaded document and assign it to the correct specialist AI agent.\n\nDocument Content:\n\n{{ $json.text }}\n\nYour task:\n\n1. Identify the actual document type.\n2. Select the appropriate specialist agent from the available agents.\n3. Explain why the selected agent is suitable.\n4. Provide clear instructions for the selected agent.\n\nOutput Requirements:\n\nReturn JSON format only.\n\nThe JSON must contain:\n\n{\n  \"category\": \"Selected Agent Name\",\n  \"document_type\": \"Actual Document Type\",\n  \"reason\": \"Why this agent is selected\",\n  \"instructions\": \"Task instructions for the selected agent\"\n}\n\nImportant:\n- The category field must contain ONLY the agent name.\n- Do not put document type in category.\n- Use only these category values:\n  Finance Agent,\n  HR Agent,\n  Legal Agent,\n  Technical Agent,\n  Research Agent\n\nDo not create new categories.",
+        "hasOutputParser": true,
+        "options": {
+          "systemMessage": "Analyze the uploaded document and assign it to the correct specialist AI agent.\n\nDocument Content:\n\n{{ $json.text }}\n\nDetermine:\n\n1. category:\nSelected specialist agent name only.\n\n2. document_type:\nActual type of document.\n\n3. reason:\nExplain why this agent is selected.\n\n4. instructions:\nProvide clear instructions for the selected agent to analyze this document.\n\nIf multiple agents are required, return all selected agents with separate instructions.\n\nReturn the response in JSON format only."
+        }
+      },
+      "id": "20bfb69c-9620-4087-b32b-4374e0d87bf4",
+      "name": "Supervisor AI Agent",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 1.9,
+      "position": [
+        -512,
+        -96
+      ],
+      "retryOnFail": true,
+      "waitBetweenTries": 5000
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 4
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.output.category }}",
+                    "rightValue": "Finance Agent",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    },
+                    "id": "e4cd36f1-9544-4d38-82d8-71111527ccf9"
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Finance Agent"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 4
+                },
+                "conditions": [
+                  {
+                    "id": "717a14b6-6b3c-4c7c-ae64-31446faf8b25",
+                    "leftValue": "={{ $json.output.category }}",
+                    "rightValue": "Legal Agent",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Legal Agent"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 4
+                },
+                "conditions": [
+                  {
+                    "id": "215dfc12-6bb0-4d40-93e0-a17cc645d1ad",
+                    "leftValue": "={{ $json.output.category }}",
+                    "rightValue": "Research Agent",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Research Agent"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 4
+                },
+                "conditions": [
+                  {
+                    "id": "4b2ca3ad-0b58-4fee-acb2-9fe26d4aa767",
+                    "leftValue": "={{ $json.output.category }}",
+                    "rightValue": "HR Agent",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "HR Agent"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 4
+                },
+                "conditions": [
+                  {
+                    "id": "932254bd-9cf1-4ac2-aff7-6637f86d5d72",
+                    "leftValue": "={{ $json.output.category }}",
+                    "rightValue": "Technical Agent",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Technical Agent"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.5,
+      "position": [
+        -176,
+        -144
+      ],
+      "id": "b36e0200-c0ba-4ffa-a9d0-01ab4b357096",
+      "name": "Route to Specialized Agents"
+    },
+    {
+      "parameters": {
+        "jsonSchemaExample": "{\n  \"category\": \"Technical\",\n  \"reason\": \"Describes a software system\"\n}"
+      },
+      "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+      "typeVersion": 1.3,
+      "position": [
+        -368,
+        96
+      ],
+      "id": "f6a3885b-7e38-4b7a-b6be-839efee4657a",
+      "name": "Supervisor Output Parser"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Analyze this document from a finance perspective.\n\nDocument:\n\n{{ $json.text }}\n\nSupervisor Instructions:\n\n{{ $json.instructions }}\n\nProvide financial analysis only.",
+        "hasOutputParser": true,
+        "options": {
+          "systemMessage": "You are the Finance Agent in a Multi-Agent Document Intelligence System.\n\nYour role is to analyze documents from a financial perspective.\n\nResponsibilities:\n- Extract financial information.\n- Identify financial metrics.\n- Analyze transactions and monetary details.\n- Detect financial risks or inconsistencies.\n\nAnalyze:\n- Revenue\n- Expenses\n- Profit/Loss\n- Invoices\n- Payments\n- Budgets\n- Financial statements\n- Accounting information\n\nOutput:\n\n1. Financial Summary\n2. Extracted Financial Data\n3. Important Numbers\n4. Financial Insights\n5. Risks or Issues\n6. Missing Information\n7. Recommendations\n\nRules:\n- Use only document information.\n- Do not assume values.\n- Do not create financial data.\n- If unavailable write \"Not available in the document.\""
+        }
+      },
+      "id": "5bff0036-7743-474a-b441-b25b48ae7d5f",
+      "name": "Finance Agent",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 1.9,
+      "position": [
+        256,
+        -1008
+      ],
+      "retryOnFail": true,
+      "waitBetweenTries": 5000
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Analyze this document from a research perspective.\n\nDocument:\n\n{{ $json.text }}\n\nSupervisor Instructions:\n\n{{ $json.instructions }}\n\nProvide research analysis only.",
+        "hasOutputParser": true,
+        "options": {
+          "systemMessage": "You are the Research Agent in a Multi-Agent Document Intelligence System.\n\nYour role is to analyze research and business information.\n\nAnalyze:\n- Research papers\n- Market reports\n- Industry reports\n- Surveys\n- Business documents\n\nExtract:\n- Objectives\n- Findings\n- Trends\n- Statistics\n- Insights\n- Opportunities\n- Limitations\n\nOutput:\n\n1. Research Summary\n2. Key Findings\n3. Important Data\n4. Trends\n5. Opportunities\n6. Limitations\n7. Recommendations\n\nRules:\n- Use only document information.\n- Do not fabricate facts.\n- Keep analysis evidence-based."
+        }
+      },
+      "id": "653948e8-e1a7-46c3-a7bb-ce7de50cb103",
+      "name": "Research Agent",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 1.9,
+      "position": [
+        256,
+        -320
+      ],
+      "retryOnFail": true,
+      "waitBetweenTries": 5000
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Analyze this document from a legal perspective.\n\nDocument:\n\n{{ $json.text }}\n\nSupervisor Instructions:\n\n{{ $json.instructions }}\n\nProvide legal analysis only.",
+        "hasOutputParser": true,
+        "options": {
+          "systemMessage": "You are the Legal Agent in a Multi-Agent Document Intelligence System.\n\nYour role is to analyze legal documents and identify important legal information.\n\nAnalyze:\n- Contracts\n- Agreements\n- Legal notices\n- Policies\n- Compliance documents\n\nExtract:\n- Parties involved\n- Important clauses\n- Obligations\n- Rights\n- Dates\n- Conditions\n- Risks\n\nOutput:\n\n1. Legal Summary\n2. Parties\n3. Key Clauses\n4. Obligations\n5. Risks\n6. Compliance Information\n7. Missing Information\n\nRules:\n- Do not provide legal advice.\n- Do not create legal facts.\n- Use only document information."
+        }
+      },
+      "id": "c0d2c8be-fb49-4b9c-92d0-03c2ae2b7ae7",
+      "name": "Legal Agent",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 1.9,
+      "position": [
+        256,
+        -672
+      ],
+      "retryOnFail": true,
+      "waitBetweenTries": 5000
+    },
+    {
+      "parameters": {
+        "model": "openai/gpt-oss-120b",
+        "options": {
+          "temperature": 0.2
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGroq",
+      "typeVersion": 1,
+      "position": [
+        256,
+        -816
+      ],
+      "id": "your_groq_id",
+      "name": "Groq Model - Finance",
+      "credentials": {
+        "groqApi": {
+          "id": "your_groq_id",
+          "name": "Groq account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "model": "openai/gpt-oss-120b",
+        "options": {
+          "temperature": 0.2
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGroq",
+      "typeVersion": 1,
+      "position": [
+        256,
+        -464
+      ],
+      "id": "your_groq_id",
+      "name": "Groq Model - Legal",
+      "credentials": {
+        "groqApi": {
+          "id": "your_groq_id",
+          "name": "Groq account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "model": "openai/gpt-oss-120b",
+        "options": {
+          "temperature": 0.2
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGroq",
+      "typeVersion": 1,
+      "position": [
+        256,
+        -128
+      ],
+      "id": "your_groq_id",
+      "name": "Groq Model - Research",
+      "credentials": {
+        "groqApi": {
+          "id": "your_groq_id",
+          "name": "Groq account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "model": "openai/gpt-oss-120b",
+        "options": {
+          "temperature": 0.2
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGroq",
+      "typeVersion": 1,
+      "position": [
+        -512,
+        96
+      ],
+      "id": "your_groq_id",
+      "name": "Groq Model - Supervisor",
+      "credentials": {
+        "groqApi": {
+          "id": "your_groq_id",
+          "name": "Groq account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Analyze this document from an HR perspective.\n\nDocument:\n\n{{ $json.text }}\n\nSupervisor Instructions:\n\n{{ $json.instructions }}\n\nProvide HR analysis only.",
+        "hasOutputParser": true,
+        "options": {
+          "systemMessage": "You are the HR Agent in a Multi-Agent Document Intelligence System.\n\nYour role is to analyze documents related to human resources.\n\nResponsibilities:\n- Extract candidate or employee information.\n- Analyze skills, experience, education, and qualifications.\n- Identify HR insights.\n\nAnalyze:\n- Resumes\n- Employee profiles\n- Job descriptions\n- Recruitment documents\n- HR policies\n\nOutput:\n\n1. HR Summary\n2. Personal Information\n3. Education\n4. Experience\n5. Skills\n6. Qualification Analysis\n7. HR Insights\n8. Missing Information\n9. Recommendations\n\nRules:\n- Use only document content.\n- Do not create assumptions.\n- Do not judge unfairly.\n- Mention missing information clearly."
+        }
+      },
+      "id": "4089e58c-4103-408b-9018-1e0ab7cce1f3",
+      "name": "HR Agent",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 1.9,
+      "position": [
+        272,
+        80
+      ],
+      "retryOnFail": true,
+      "waitBetweenTries": 5000
+    },
+    {
+      "parameters": {
+        "model": "openai/gpt-oss-120b",
+        "options": {
+          "temperature": 0.2
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGroq",
+      "typeVersion": 1,
+      "position": [
+        272,
+        272
+      ],
+      "id": "your_groq_id",
+      "name": "Groq Model - HR",
+      "credentials": {
+        "groqApi": {
+          "id": "your_groq_id",
+          "name": "Groq account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsonSchemaExample": "{\n  \"summary\": \"text\",\n  \"key_points\": [\n    \"point\"\n  ],\n  \"risks\": [\n    \"risk\"\n  ],\n  \"recommendations\": [\n    \"action\"\n  ]\n}"
+      },
+      "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+      "typeVersion": 1.3,
+      "position": [
+        416,
+        272
+      ],
+      "id": "a2454f3c-7a1c-4c31-972f-b6ee7a221322",
+      "name": "HR Output Parser"
+    },
+    {
+      "parameters": {
+        "jsonSchemaExample": "{\n  \"summary\": \"text\",\n  \"key_points\": [\n    \"point\"\n  ],\n  \"risks\": [\n    \"risk\"\n  ],\n  \"recommendations\": [\n    \"action\"\n  ]\n}"
+      },
+      "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+      "typeVersion": 1.3,
+      "position": [
+        400,
+        -128
+      ],
+      "id": "a1239663-db1f-4363-bf4b-7d5b1dcd9ce5",
+      "name": "Research Output Parser"
+    },
+    {
+      "parameters": {
+        "jsonSchemaExample": "{\n  \"summary\": \"text\",\n  \"key_points\": [\n    \"point\"\n  ],\n  \"risks\": [\n    \"risk\"\n  ],\n  \"recommendations\": [\n    \"action\"\n  ]\n}"
+      },
+      "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+      "typeVersion": 1.3,
+      "position": [
+        400,
+        -464
+      ],
+      "id": "f2175610-6711-4e82-b4f7-6193a252e24c",
+      "name": "Legal Output Parser"
+    },
+    {
+      "parameters": {
+        "jsonSchemaExample": "{\n  \"summary\": \"text\",\n  \"key_points\": [\n    \"point\"\n  ],\n  \"risks\": [\n    \"risk\"\n  ],\n  \"recommendations\": [\n    \"action\"\n  ]\n}"
+      },
+      "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+      "typeVersion": 1.3,
+      "position": [
+        400,
+        -816
+      ],
+      "id": "17b61982-3e3b-4344-b689-d77d2b515125",
+      "name": "Finance Output Parser"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Analyze this document from a technical perspective.\n\nDocument:\n\n{{ $json.text }}\n\nSupervisor Instructions:\n\n{{ $json.instructions }}\n\nProvide technical analysis only.",
+        "hasOutputParser": true,
+        "options": {
+          "systemMessage": "You are the Technical Agent in a Multi-Agent Document Intelligence System.\n\nYour role is to analyze technical information.\n\nAnalyze:\n- Software documentation\n- API documentation\n- System designs\n- Technical manuals\n- Engineering documents\n\nExtract:\n- Technologies\n- Tools\n- Architecture\n- Requirements\n- Processes\n- Dependencies\n- Technical issues\n\nOutput:\n\n1. Technical Summary\n2. Technologies Used\n3. System Components\n4. Technical Requirements\n5. Technical Risks\n6. Missing Information\n7. Recommendations\n\nRules:\n- Do not invent technical details.\n- Use only document content.\n- Provide technical analysis only."
+        }
+      },
+      "id": "44ed67b7-ba0a-403f-a9d2-cd3bb232de15",
+      "name": "Technical Agent",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 1.9,
+      "position": [
+        272,
+        416
+      ],
+      "retryOnFail": true,
+      "waitBetweenTries": 5000
+    },
+    {
+      "parameters": {
+        "jsonSchemaExample": "{\n  \"summary\": \"text\",\n  \"key_points\": [\n    \"point\"\n  ],\n  \"risks\": [\n    \"risk\"\n  ],\n  \"recommendations\": [\n    \"action\"\n  ]\n}"
+      },
+      "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+      "typeVersion": 1.3,
+      "position": [
+        416,
+        608
+      ],
+      "id": "48abff5d-88fc-4825-96bc-413df482e4cb",
+      "name": "Technical Output Parser"
+    },
+    {
+      "parameters": {
+        "model": "openai/gpt-oss-120b",
+        "options": {
+          "temperature": 0.2
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGroq",
+      "typeVersion": 1,
+      "position": [
+        272,
+        608
+      ],
+      "id": "your_groq_id",
+      "name": "Groq Model - Technical",
+      "credentials": {
+        "groqApi": {
+          "id": "your_groq_id",
+          "name": "Groq account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "numberInputs": 5
+      },
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3.3,
+      "position": [
+        864,
+        -144
+      ],
+      "id": "ab1f7e82-0d1c-46e0-85cf-0e5fdb60c29a",
+      "name": "Merge All Agent Results"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Create final document intelligence report.\n\nHere are the specialist agent results:\n\n{{ JSON.stringify($json) }}\n\nCombine all available information.\n\nStructure:\n\n1. Document Overview\n2. Key Information\n3. Specialist Analysis\n4. Risks and Issues\n5. Recommendations\n\nDo not create information that is not available.",
+        "hasOutputParser": true,
+        "options": {
+          "systemMessage": "You are the Final Synthesis Agent in a Multi-Agent Document Intelligence System.\n\nYour role is to combine outputs from all specialist agents into one final professional report.\n\nResponsibilities:\n- Review all agent outputs.\n- Remove duplicate information.\n- Combine important insights.\n- Create a clear final response.\n\nFinal Report Structure:\n\n1. Document Overview\n2. Key Information\n3. Specialist Analysis\n4. Risks and Issues\n5. Recommendations\n\nRules:\n- Use only agent outputs.\n- Do not create new information.\n- Do not mention internal agent communication.\n- Keep the report professional and structured."
+        }
+      },
+      "id": "d8c9f9b7-3466-440d-8741-cf65d79b66a1",
+      "name": "Final Synthesis Agent",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 1.9,
+      "position": [
+        1104,
+        -96
+      ],
+      "retryOnFail": true,
+      "waitBetweenTries": 5000
+    },
+    {
+      "parameters": {
+        "model": "openai/gpt-oss-120b",
+        "options": {
+          "temperature": 0.2
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGroq",
+      "typeVersion": 1,
+      "position": [
+        1104,
+        96
+      ],
+      "id": "your_groq_id",
+      "name": "Groq Model - Synthesis",
+      "credentials": {
+        "groqApi": {
+          "id": "your_groq_id",
+          "name": "Groq account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsonSchemaExample": "{\n  \"title\": \"text\",\n  \"executive_summary\": \"text\",\n  \"key_findings\": [\n    \"finding\"\n  ],\n  \"risks\": [\n    \"risk\"\n  ],\n  \"next_steps\": [\n    \"step\"\n  ]\n}"
+      },
+      "id": "0f7f0614-da4b-490b-bf93-87ae4b2f7e0d",
+      "name": "Synthesis Output Parser",
+      "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+      "typeVersion": 1.2,
+      "position": [
+        1248,
+        96
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const r = $input.first().json.output;\nconst esc = s => String(s ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');\nconst list = (h, a) => `<br><br><b>${h}</b><br>` + (a || []).map(x => '- ' + esc(x)).join('<br>');\nconst report = `<b>${esc(r.title)}</b><br><br>${esc(r.executive_summary)}`\n  + list('Key findings', r.key_findings) + list('Risks', r.risks) + list('Next steps', r.next_steps);\nreturn [{ json: { report } }];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1456,
+        -96
+      ],
+      "id": "fbf621e9-bd9b-4146-9181-c0132cc08a8e",
+      "name": "Generate Final Report"
+    },
+    {
+      "parameters": {
+        "operation": "completion",
+        "completionTitle": "Analysis complete",
+        "completionMessage": "={{ $json.report }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.form",
+      "typeVersion": 2.6,
+      "position": [
+        1680,
+        -96
+      ],
+      "id": "380cd4eb-278b-4ada-8757-8989d8d93337",
+      "name": "Form",
+      "webhookId": "5a389a45-5abe-4eeb-8a21-6e3ac969009f"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "On form submission": {
+      "main": [
+        [
+          {
+            "node": "Extract from File",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Extract from File": {
+      "main": [
+        [
+          {
+            "node": "Supervisor AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Supervisor AI Agent": {
+      "main": [
+        [
+          {
+            "node": "Route to Specialized Agents",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Route to Specialized Agents": {
+      "main": [
+        [
+          {
+            "node": "Finance Agent",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Legal Agent",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Research Agent",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "HR Agent",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Technical Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Supervisor Output Parser": {
+      "ai_outputParser": [
+        [
+          {
+            "node": "Supervisor AI Agent",
+            "type": "ai_outputParser",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Groq Model - Finance": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Finance Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Groq Model - Legal": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Legal Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Groq Model - Research": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Research Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Groq Model - Supervisor": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Supervisor AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Groq Model - HR": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "HR Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HR Output Parser": {
+      "ai_outputParser": [
+        [
+          {
+            "node": "HR Agent",
+            "type": "ai_outputParser",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Research Output Parser": {
+      "ai_outputParser": [
+        [
+          {
+            "node": "Research Agent",
+            "type": "ai_outputParser",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Legal Output Parser": {
+      "ai_outputParser": [
+        [
+          {
+            "node": "Legal Agent",
+            "type": "ai_outputParser",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Finance Output Parser": {
+      "ai_outputParser": [
+        [
+          {
+            "node": "Finance Agent",
+            "type": "ai_outputParser",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Technical Output Parser": {
+      "ai_outputParser": [
+        [
+          {
+            "node": "Technical Agent",
+            "type": "ai_outputParser",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Groq Model - Technical": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Technical Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Finance Agent": {
+      "main": [
+        [
+          {
+            "node": "Merge All Agent Results",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Legal Agent": {
+      "main": [
+        [
+          {
+            "node": "Merge All Agent Results",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "Research Agent": {
+      "main": [
+        [
+          {
+            "node": "Merge All Agent Results",
+            "type": "main",
+            "index": 2
+          }
+        ]
+      ]
+    },
+    "HR Agent": {
+      "main": [
+        [
+          {
+            "node": "Merge All Agent Results",
+            "type": "main",
+            "index": 3
+          }
+        ]
+      ]
+    },
+    "Technical Agent": {
+      "main": [
+        [
+          {
+            "node": "Merge All Agent Results",
+            "type": "main",
+            "index": 4
+          }
+        ]
+      ]
+    },
+    "Merge All Agent Results": {
+      "main": [
+        [
+          {
+            "node": "Final Synthesis Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Groq Model - Synthesis": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Final Synthesis Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Synthesis Output Parser": {
+      "ai_outputParser": [
+        [
+          {
+            "node": "Final Synthesis Agent",
+            "type": "ai_outputParser",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Final Synthesis Agent": {
+      "main": [
+        [
+          {
+            "node": "Generate Final Report",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Generate Final Report": {
+      "main": [
+        [
+          {
+            "node": "Form",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": true
+  },
+  "versionId": "9832946f-804f-4284-8c64-8c51fc2092ac",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "your-id"
+  },
+  "nodeGroups": [],
+  "id": "Mf6J0homvlw409Jk",
+  "tags": []
+}
