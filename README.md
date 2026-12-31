@@ -277,7 +277,7 @@ AI-Multi-Agent-Document-Intelligence-System/
 │
 ├── README.md
 │
-└── examples/
+└── .gitignore
 ```
 
 ---
