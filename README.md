@@ -267,15 +267,18 @@ The final structured intelligence report is displayed to the user.
 ---
 
 # 📂 Project Structure
-AI-Multi-Agent-Document-Intelligence-System/
 ```
-│
-├── workflow/
-│   └── document-intelligence-workflow.json
-│
-├── screenshots/
+AI-Multi-Agent-Document-Intelligence-System
 │
 ├── README.md
+│
+├── workflow/
+│   └── AI-Multi-Agent-Document-Intelligence-System.json
+│
+├── screenshots/
+│   ├── workflow-overview.png
+│   ├── pdf-upload-form.png
+│   └── final-report.png
 │
 └── .gitignore
 ```
