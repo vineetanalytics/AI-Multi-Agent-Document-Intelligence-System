@@ -276,12 +276,27 @@ AI-Multi-Agent-Document-Intelligence-System
 │   └── AI-Multi-Agent-Document-Intelligence-System.json
 │
 ├── screenshots/
-│   ├── workflow-overview.png
-│   ├── pdf-upload-form.png
-│   └── final-report.png
+│   ├── workflow.png
+│   ├── upload_form.png
+│   └── sample_report.png
 │
 └── .gitignore
 ```
+---
+
+# 📸 Screenshots
+
+## Workflow Overview
+
+![Workflow](screenshots/workflow.png)
+
+## PDF Upload Form
+
+![Upload Form](screenshots/upload_form.png)
+
+## Final Intelligence Report
+
+![Final Report](screenshots/sample_report.png)
 
 ---
 
@@ -291,3 +306,4 @@ AI-Multi-Agent-Document-Intelligence-System
 
 ```bash
 git clone https://github.com/vineetanalytics/AI-Multi-Agent-Document-Intelligence-System.git
+```
